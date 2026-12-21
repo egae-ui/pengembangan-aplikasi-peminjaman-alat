@@ -7,7 +7,7 @@
         <div class="form-grid">
             <div class="full">
                 <label for="id_user">Peminjam</label>
-                <select id="id_user" name="id_user" required>
+                <select id="id_user" name="id_user" data-cari required>
                     <option value="">-- Pilih peminjam --</option>
                     @foreach ($peminjamList as $u)
                         <option value="{{ $u->id_user }}" @selected((string) old('id_user') === (string) $u->id_user)>{{ $u->nama }}</option>

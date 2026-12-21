@@ -120,6 +120,7 @@
 </div>
 
 <script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/cari-select.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

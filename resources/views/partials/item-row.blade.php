@@ -1,6 +1,6 @@
 {{-- Satu baris pemilihan alat. Variabel: $i (index), $alatList, $idAlat, $jumlah --}}
 <div class="item-row">
-    <select name="items[{{ $i }}][id_alat]" required>
+    <select name="items[{{ $i }}][id_alat]" data-cari required>
         <option value="">-- Pilih alat --</option>
         @foreach ($alatList as $a)
             <option value="{{ $a->id_alat }}" @selected((string) $idAlat === (string) $a->id_alat)>

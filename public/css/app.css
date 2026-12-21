@@ -298,3 +298,16 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
     .card { border: 0; padding: 0; }
     .cetak-page { padding: 0; }
 }
+
+/* Pilihan yang bisa dicari */
+.cari { position: relative; min-width: 0; }
+.cari-daftar {
+    position: absolute; z-index: 20; top: 100%; left: 0; right: 0;
+    max-height: 240px; overflow-y: auto; margin: 4px 0 0; padding: 4px 0; list-style: none;
+    background: #fff; border: 1px solid var(--line); border-radius: 5px;
+    box-shadow: 0 6px 16px rgba(20, 83, 45, .12);
+}
+.cari-daftar li { padding: 8px 11px; cursor: pointer; }
+.cari-daftar li:hover, .cari-daftar li.aktif { background: var(--g100); color: var(--g900); }
+.cari-daftar .cari-kosong { color: var(--muted); cursor: default; }
+@media (max-width: 640px) { .item-row .cari { grid-column: 1 / -1; } }
