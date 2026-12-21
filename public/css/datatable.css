@@ -1,0 +1,115 @@
+/* Tampilan DataTables (tema hijau). Memakai variabel warna dari app.css. */
+
+.dataTables_wrapper { padding: 0; }
+
+.dt-top, .dt-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 16px;
+}
+.dt-top { border-bottom: 1px solid var(--line); }
+.dt-bottom { border-top: 1px solid var(--line); }
+.dt-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+
+.tabel-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Jumlah data per halaman + kotak cari */
+.dataTables_length label,
+.dataTables_filter label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: normal; }
+.dataTables_length select { width: auto; padding: 6px 8px; }
+.dataTables_filter input[type=search] {
+    width: 240px;
+    max-width: 100%;
+    padding: 8px 11px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #b8c4bc;
+    border-radius: 5px;
+}
+.dataTables_filter input[type=search]:focus { outline: 2px solid var(--g600); outline-offset: 0; border-color: var(--g600); }
+
+/* Tombol ekspor */
+.dt-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+a.dt-button {
+    display: inline-block;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--g800);
+    background: var(--g50);
+    border: 1px solid var(--g200);
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+}
+a.dt-button:hover { background: var(--g100); color: var(--g900); }
+a.dt-button:focus-visible { outline: 2px solid var(--g600); outline-offset: 2px; }
+a.dt-button.disabled { opacity: .5; cursor: default; }
+
+/* Urutan kolom */
+table.dataTable thead th { cursor: pointer; user-select: none; }
+table.dataTable thead th.sorting_disabled { cursor: default; }
+table.dataTable thead .sorting::after,
+table.dataTable thead .sorting_asc::after,
+table.dataTable thead .sorting_desc::after { margin-left: 6px; font-size: 12px; }
+table.dataTable thead .sorting::after { content: '\2195'; color: #9ca3af; }
+table.dataTable thead .sorting_asc::after { content: '\2191'; color: var(--g700); }
+table.dataTable thead .sorting_desc::after { content: '\2193'; color: var(--g700); }
+table.dataTable thead .sorting_asc,
+table.dataTable thead .sorting_desc { background: var(--g100); }
+
+/* Info & navigasi halaman */
+.dataTables_info { color: var(--muted); }
+
+.dataTables_paginate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.dataTables_paginate .paginate_button {
+    display: inline-block;
+    min-width: 34px;
+    padding: 6px 10px;
+    text-align: center;
+    color: var(--g800);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.dataTables_paginate .paginate_button:hover { background: var(--g50); border-color: var(--g200); }
+.dataTables_paginate .paginate_button.current,
+.dataTables_paginate .paginate_button.current:hover {
+    color: #fff;
+    background: var(--g700);
+    border-color: var(--g700);
+    font-weight: bold;
+}
+.dataTables_paginate .paginate_button.disabled,
+.dataTables_paginate .paginate_button.disabled:hover {
+    color: #9ca3af;
+    background: #fff;
+    border-color: var(--line);
+    cursor: default;
+}
+.dataTables_paginate .ellipsis { padding: 0 4px; color: var(--muted); }
+
+/* Baris pesan "data kosong / tidak ditemukan" */
+td.dataTables_empty { text-align: center; color: var(--muted); padding: 28px; }
+
+@media (max-width: 640px) {
+    .dt-top, .dt-bottom { flex-direction: column; align-items: stretch; padding: 12px; }
+    .dt-left { justify-content: space-between; }
+    .dataTables_filter label { width: 100%; }
+    .dataTables_filter input[type=search] { flex: 1; width: auto; font-size: 16px; }
+    .dataTables_info { text-align: center; }
+    .dataTables_paginate { justify-content: center; }
+    /* sembunyikan tombol Awal/Akhir agar muat di layar kecil */
+    .dataTables_paginate .first, .dataTables_paginate .last { display: none; }
+}
+
+@media print {
+    .dt-top, .dt-bottom { display: none !important; }
+}

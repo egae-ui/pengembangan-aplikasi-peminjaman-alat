@@ -1,0 +1,110 @@
+/* Sidebar. Butuh variabel warna dari layout.css, jadi muat layout.css lebih dulu. */
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--green-900);
+    color: #d1fae5;
+    z-index: 30;
+    overflow-y: auto;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 60px;
+    padding: 0 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    flex-shrink: 0;
+}
+
+.brand-mark {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: var(--green-600);
+    color: #fff;
+    border-radius: 6px;
+}
+.brand-mark svg { width: 18px; height: 18px; }
+
+.brand-text {
+    font-size: 17px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.sidebar-nav { padding: 12px 12px 24px; }
+
+.nav-group { margin-bottom: 14px; }
+
+.nav-title {
+    margin: 0 0 6px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #a7d7b9;
+}
+
+.nav-group ul { list-style: none; margin: 0; padding: 0; }
+
+.nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    color: #d1fae5;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.nav-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.nav-link:focus-visible { outline: 2px solid var(--green-300); outline-offset: -2px; }
+
+.nav-link.is-active {
+    background: var(--green-700);
+    color: #fff;
+    font-weight: bold;
+}
+.nav-link.is-active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    background: var(--green-300);
+    border-radius: 0 4px 4px 0;
+}
+
+.nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- Responsif ---------- */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    z-index: 25;
+}
+
+@media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+    .sidebar.is-open { transform: translateX(0); }
+    .sidebar-backdrop.is-open { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar { transition: none; }
+}
