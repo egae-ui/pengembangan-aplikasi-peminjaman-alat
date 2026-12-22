@@ -22,10 +22,14 @@
 
 <div class="card table-wrap">
     <table>
-        <thead><tr><th>Kode</th><th>Alat</th><th>Jumlah</th></tr></thead>
+        <thead><tr><th>Kode</th><th>Alat</th><th>Jumlah</th><th>Kondisi</th><th>Keterangan</th></tr></thead>
         <tbody>
         @foreach ($peminjaman->detail as $d)
-            <tr><td>{{ $d->alat->kode_alat }}</td><td>{{ $d->alat->nama_alat }}</td><td>{{ $d->jumlah }}</td></tr>
+            <tr>
+                <td>{{ $d->alat->kode_alat }}</td><td>{{ $d->alat->nama_alat }}</td><td>{{ $d->jumlah }}</td>
+                <td>@include('partials.kondisi-diminta', ['d' => $d])</td>
+                <td>{{ $d->keterangan ?: '-' }}</td>
+            </tr>
         @endforeach
         </tbody>
     </table>

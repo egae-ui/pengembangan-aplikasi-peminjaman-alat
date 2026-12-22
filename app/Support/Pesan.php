@@ -46,7 +46,7 @@ class Pesan
             'items.*.rusak_berat' => 'Jumlah rusak berat', 'items.*.hilang' => 'Jumlah hilang', 'kondisi' => 'Kondisi', 'lokasi' => 'Lokasi',
             'id_user' => 'Peminjam', 'tanggal_pinjam' => 'Tanggal pinjam',
             'tanggal_rencana_kembali' => 'Tanggal rencana kembali', 'keperluan' => 'Keperluan',
-            'items' => 'Daftar alat', 'items.*.id_alat' => 'Alat', 'items.*.jumlah' => 'Jumlah',
+            'items' => 'Daftar alat', 'items.*.id_alat' => 'Alat', 'items.*.jumlah' => 'Jumlah', 'items.*.kondisi' => 'Kondisi',
             'items.*.jumlah_dikembalikan' => 'Jumlah dikembalikan',
             'items.*.kondisi_alat' => 'Kondisi alat', 'items.*.keterangan' => 'Keterangan',
             'keputusan' => 'Keputusan', 'catatan' => 'Catatan',

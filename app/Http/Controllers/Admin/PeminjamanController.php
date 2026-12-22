@@ -51,6 +51,8 @@ class PeminjamanController extends Controller
             'items'                   => ['required', 'array', 'min:1'],
             'items.*.id_alat'         => ['required', 'integer'],
             'items.*.jumlah'          => ['required', 'integer', 'min:1'],
+            'items.*.kondisi'         => ['required', Rule::in(['baik', 'rusak_ringan', 'rusak_berat'])],
+            'items.*.keterangan'      => ['nullable', 'string', 'max:500'],
         ], Pesan::umum(), Pesan::atribut());
 
         $service->ajukan((int) $data['id_user'], $data, $data['items']);
@@ -110,6 +112,6 @@ class PeminjamanController extends Controller
     private function alatTersedia()
     {
         return Alat::where('stok_tersedia', '>', 0)
-            ->orderBy('nama_alat')->limit(500)->get(['id_alat', 'kode_alat', 'nama_alat', 'stok_tersedia']);
+            ->orderBy('nama_alat')->limit(500)->get(['id_alat', 'kode_alat', 'nama_alat', 'stok_tersedia', 'stok_baik', 'stok_rusak_ringan', 'stok_rusak_berat']);
     }
 }

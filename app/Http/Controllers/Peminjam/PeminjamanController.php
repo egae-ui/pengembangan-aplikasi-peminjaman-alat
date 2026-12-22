@@ -11,6 +11,7 @@ use App\Services\PeminjamanService;
 use App\Support\Pesan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PeminjamanController extends Controller
 {
@@ -28,7 +29,7 @@ class PeminjamanController extends Controller
     {
         return view('peminjam.peminjaman.create', [
             'alatList' => Alat::where('stok_tersedia', '>', 0)
-                ->orderBy('nama_alat')->limit(500)->get(['id_alat', 'kode_alat', 'nama_alat', 'stok_tersedia']),
+                ->orderBy('nama_alat')->limit(500)->get(['id_alat', 'kode_alat', 'nama_alat', 'stok_tersedia', 'stok_baik', 'stok_rusak_ringan', 'stok_rusak_berat']),
         ]);
     }
 
@@ -41,6 +42,8 @@ class PeminjamanController extends Controller
             'items'                   => ['required', 'array', 'min:1'],
             'items.*.id_alat'         => ['required', 'integer'],
             'items.*.jumlah'          => ['required', 'integer', 'min:1'],
+            'items.*.kondisi'         => ['required', Rule::in(['baik', 'rusak_ringan', 'rusak_berat'])],
+            'items.*.keterangan'      => ['nullable', 'string', 'max:500'],
         ], Pesan::umum(), Pesan::atribut());
 
         $peminjaman = $service->ajukan(Auth::id(), $data, $data['items']);
@@ -74,7 +77,7 @@ class PeminjamanController extends Controller
         return back()->with('sukses', 'Pengajuan berhasil dibatalkan.');
     }
 
-    public function kembalikan(Peminjaman $peminjaman)
+    public function kembalikan(Request $request, Peminjaman $peminjaman)
     {
         $this->pastikanMilikSendiri($peminjaman);
 
@@ -85,15 +88,27 @@ class PeminjamanController extends Controller
             return back()->with('error', 'Pengembalian untuk peminjaman ini sudah diajukan.');
         }
 
-        Pengembalian::create([
+        $request->validate([
+            'tanggal_kembali' => ['required', 'date', 'after_or_equal:' . $peminjaman->tanggal_pinjam->toDateString()],
+        ], Pesan::umum() + [
+            'tanggal_kembali.after_or_equal' => 'Tanggal kembali tidak boleh sebelum tanggal pinjam.',
+        ], Pesan::atribut());
+
+        $pengembalian = Pengembalian::create([
             'id_peminjaman'   => $peminjaman->id_peminjaman,
-            'tanggal_kembali' => now()->toDateString(),
+            'tanggal_kembali' => $request->input('tanggal_kembali'),
             'status'          => 'proses',
         ]);
+        $pengembalian->setRelation('peminjaman', $peminjaman);
 
         LogAktivitas::catat("Mengajukan pengembalian {$peminjaman->kode_peminjaman}");
 
-        return back()->with('sukses', 'Pengembalian diajukan. Serahkan alat ke petugas untuk diperiksa.');
+        $pesan = 'Pengembalian diajukan. Serahkan alat ke petugas untuk diperiksa.';
+        if ($pengembalian->denda() > 0) {
+            $pesan .= ' Terlambat ' . $pengembalian->hariTerlambat() . ' hari, denda Rp ' . number_format($pengembalian->denda(), 0, ',', '.') . '.';
+        }
+
+        return back()->with('sukses', $pesan);
     }
 
     private function pastikanMilikSendiri(Peminjaman $peminjaman): void

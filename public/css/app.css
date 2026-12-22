@@ -180,7 +180,7 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
 .form-actions { margin-top: 20px; display: flex; gap: 10px; }
 .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-.item-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; margin-bottom: 8px; }
+.item-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 90px minmax(0, 1.4fr) auto; gap: 8px; margin-bottom: 8px; }
 
 /* Alert */
 .alert { padding: 11px 14px; border-radius: 5px; margin-bottom: 16px; border: 1px solid; }
@@ -210,6 +210,39 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
 
 .denda { color: var(--danger); font-weight: bold; }
 
+/* ---------- Verifikasi pengembalian ---------- */
+.form-card { padding: 0; overflow: hidden; }
+.card-head {
+    padding: 14px 20px;
+    background: var(--g50);
+    border-bottom: 1px solid var(--line);
+    font-weight: bold;
+    color: var(--g900);
+}
+.card-body { padding: 20px; }
+.wajib { color: var(--danger); }
+
+.tabel-pemeriksaan {
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.tabel-pemeriksaan table { min-width: 760px; }
+.tabel-pemeriksaan th {
+    font-size: 12px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--g50);
+}
+.tabel-pemeriksaan td { vertical-align: middle; }
+.tabel-pemeriksaan tr:last-child td { border-bottom: 0; }
+.tabel-pemeriksaan tr.lanjutan td { background: #fafcfb; }
+.alat-nama { font-weight: bold; }
+.alat-kode { font-family: Consolas, Menlo, monospace; font-size: 13px; color: var(--muted); }
+
 /* ---------- Responsif ---------- */
 
 /* Tablet & ponsel: sidebar jadi menu geser */
@@ -237,6 +270,10 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
     .menu-btn { display: inline-flex; }
     .topbar { padding: 10px 16px; }
     .content { padding: 16px; }
+
+    /* Baris alat: pilih alat satu baris penuh, sisanya di bawahnya */
+    .item-row { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1.2fr) auto; }
+    .item-row .cari { grid-column: 1 / -1; }
 }
 
 /* Ponsel */
@@ -269,8 +306,8 @@ label { display: block; margin-bottom: 5px; font-weight: bold; }
     .form-actions .btn { text-align: center; }
 
     /* Pilih alat: select satu baris penuh, jumlah + Hapus di bawahnya */
-    .item-row { grid-template-columns: 1fr auto; }
-    .item-row select { grid-column: 1 / -1; }
+    .item-row { grid-template-columns: minmax(0, 1fr) 90px; }
+    .item-row > select:first-child, .item-row input[name$="[keterangan]"], .item-row [data-remove] { grid-column: 1 / -1; }
 
     .detail { grid-template-columns: 1fr; gap: 2px; }
     .detail dd { margin-bottom: 10px; }

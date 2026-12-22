@@ -11,6 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 class PeminjamanService
 {
+    /** Kondisi unit yang boleh dipilih peminjam saat mengajukan. */
+    private const KONDISI = ['baik' => 'Baik', 'rusak_ringan' => 'Rusak ringan', 'rusak_berat' => 'Rusak berat'];
+
     /**
      * Simpan pengajuan peminjaman (tabel peminjaman + detail_peminjaman)
      * dalam satu transaksi: COMMIT jika sukses, ROLLBACK jika ada kegagalan.
@@ -26,16 +29,28 @@ class PeminjamanService
         return DB::transaction(function () use ($idUser, $data, $items) {
             $alat = Alat::whereIn('id_alat', array_keys($items))->lockForUpdate()->get()->keyBy('id_alat');
 
-            foreach ($items as $idAlat => $jumlah) {
+            foreach ($items as $idAlat => $rinci) {
                 $a = $alat->get($idAlat);
 
                 if (! $a) {
                     throw ValidationException::withMessages(['items' => 'Alat yang dipilih tidak ditemukan.']);
                 }
-                if ($jumlah > $a->stok_tersedia) {
+
+                $total = $rinci['baik'] + $rinci['rusak_ringan'] + $rinci['rusak_berat'];
+                if ($total > $a->stok_tersedia) {
                     throw ValidationException::withMessages([
                         'items' => "Jumlah {$a->nama_alat} melebihi stok tersedia ({$a->stok_tersedia}).",
                     ]);
+                }
+
+                // Jumlah tiap kondisi tidak boleh melebihi stok kondisi tersebut
+                foreach (self::KONDISI as $kunci => $label) {
+                    $stok = (int) $a->{'stok_' . $kunci};
+                    if ($rinci[$kunci] > $stok) {
+                        throw ValidationException::withMessages([
+                            'items' => "Stok {$a->nama_alat} kondisi {$label} hanya {$stok}.",
+                        ]);
+                    }
                 }
             }
 
@@ -49,8 +64,16 @@ class PeminjamanService
                 'status'                  => 'diajukan',
             ]);
 
-            foreach ($items as $idAlat => $jumlah) {
-                $peminjaman->detail()->create(['id_alat' => $idAlat, 'jumlah' => $jumlah]);
+            // Pilihan kondisi disimpan di kolom ambil_* dan dipakai trigger saat alat diserahkan
+            foreach ($items as $idAlat => $rinci) {
+                $peminjaman->detail()->create([
+                    'id_alat'            => $idAlat,
+                    'jumlah'             => $rinci['baik'] + $rinci['rusak_ringan'] + $rinci['rusak_berat'],
+                    'keterangan'         => $rinci['keterangan'],
+                    'ambil_baik'         => $rinci['baik'],
+                    'ambil_rusak_ringan' => $rinci['rusak_ringan'],
+                    'ambil_rusak_berat'  => $rinci['rusak_berat'],
+                ]);
             }
 
             LogAktivitas::catat("Mengajukan peminjaman {$peminjaman->kode_peminjaman}");
@@ -59,7 +82,10 @@ class PeminjamanService
         });
     }
 
-    /** Gabungkan baris alat yang sama dan buang baris kosong. Hasil: [id_alat => jumlah]. */
+    /**
+     * Gabungkan baris alat yang sama dan buang baris kosong.
+     * Hasil: [id_alat => ['baik' => n, 'rusak_ringan' => n, 'rusak_berat' => n, 'keterangan' => teks|null]].
+     */
     private function gabungkan(array $items): array
     {
         $hasil = [];
@@ -67,11 +93,26 @@ class PeminjamanService
         foreach ($items as $item) {
             $id = (int) ($item['id_alat'] ?? 0);
             $jumlah = (int) ($item['jumlah'] ?? 0);
+            $kondisi = (string) ($item['kondisi'] ?? 'baik');
 
-            if ($id > 0 && $jumlah > 0) {
-                $hasil[$id] = ($hasil[$id] ?? 0) + $jumlah;
+            if ($id < 1 || $jumlah < 1 || ! isset(self::KONDISI[$kondisi])) {
+                continue;
+            }
+
+            $hasil[$id] ??= ['baik' => 0, 'rusak_ringan' => 0, 'rusak_berat' => 0, 'catatan' => []];
+            $hasil[$id][$kondisi] += $jumlah;
+
+            $ket = trim((string) ($item['keterangan'] ?? ''));
+            if ($ket !== '' && ! in_array($ket, $hasil[$id]['catatan'], true)) {
+                $hasil[$id]['catatan'][] = $ket;
             }
         }
+
+        foreach ($hasil as &$h) {
+            $h['keterangan'] = $h['catatan'] ? implode('; ', $h['catatan']) : null;
+            unset($h['catatan']);
+        }
+        unset($h);
 
         return $hasil;
     }

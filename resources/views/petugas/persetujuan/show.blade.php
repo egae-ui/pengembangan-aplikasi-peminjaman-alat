@@ -5,7 +5,7 @@
 
 <div class="card table-wrap">
     <table>
-        <thead><tr><th>Alat</th><th>Diminta</th><th>Stok tersedia</th><th>Kondisi</th></tr></thead>
+        <thead><tr><th>Alat</th><th>Diminta</th><th>Stok tersedia</th><th>Stok per kondisi</th></tr></thead>
         <tbody>
         @foreach ($peminjaman->detail as $d)
             <tr>

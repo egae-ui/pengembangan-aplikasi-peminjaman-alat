@@ -38,6 +38,7 @@
 
         function setNilai(nilai) {
             select.value = nilai;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
             input.setCustomValidity(nilai || !input.required ? '' : 'Pilih dari daftar.');
         }
         function teksTerpilih() {
